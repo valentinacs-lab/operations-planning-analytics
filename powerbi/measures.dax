@@ -1,0 +1,16 @@
+// Modelo: Tasks (data/tasks.csv), Weekly (data/weekly_progress.csv), Date
+BAC := SUM ( Tasks[planned_cost] )
+Actual Cost := SUM ( Tasks[actual_cost] )
+Cost Variance % := DIVIDE ( [Actual Cost] - [BAC], [BAC] )
+Hours Variance % := DIVIDE ( SUM ( Tasks[actual_hours] ) - SUM ( Tasks[planned_hours] ), SUM ( Tasks[planned_hours] ) )
+Avg Delay Days := AVERAGEX ( Tasks, DATEDIFF ( Tasks[planned_end], Tasks[actual_end], DAY ) )
+Late Tasks % := DIVIDE ( COUNTROWS ( FILTER ( Tasks, Tasks[actual_end] > Tasks[planned_end] ) ), COUNTROWS ( Tasks ) )
+Rework % := AVERAGE ( Tasks[rework_rate] )
+PV := CALCULATE ( MAX ( Weekly[planned_value] ), LASTNONBLANK ( Weekly[week], Weekly[earned_value] ) )
+EV := CALCULATE ( MAX ( Weekly[earned_value] ), LASTNONBLANK ( Weekly[week], Weekly[earned_value] ) )
+AC := CALCULATE ( MAX ( Weekly[actual_cost] ), LASTNONBLANK ( Weekly[week], Weekly[earned_value] ) )
+SPI := DIVIDE ( [EV], [PV] )
+CPI := DIVIDE ( [EV], [AC] )
+EAC := DIVIDE ( [BAC], [CPI] )
+VAC := [BAC] - [EAC]
+CPI Alert := IF ( [CPI] < 0.95, "Escalar", "En control" )
